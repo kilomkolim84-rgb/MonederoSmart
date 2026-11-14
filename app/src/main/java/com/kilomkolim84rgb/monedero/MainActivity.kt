@@ -402,11 +402,25 @@ guardarHistorial()
         })
 
         db.child("monederoB/sistema").addValueEventListener(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                sistemaBActivo = snapshot.child("estado").getValue(String::class.java) == "ON"
+    override fun onDataChange(snapshot: DataSnapshot) {
+        val estadoB = snapshot.child("estado").getValue(String::class.java) ?: ""
+        val fechaB = snapshot.child("ultima_conexion").getValue(String::class.java) ?: ""
+
+        sistemaBActivo = if (estadoB != "ON" || fechaB.isBlank()) {
+            false
+        } else {
+            val formato = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale("es", "PE"))
+            val horaUltima = try { formato.parse(fechaB) } catch(e: Exception) { null }
+            if (horaUltima == null) {
+                false
+            } else {
+                val segundos = (Date().time - horaUltima.time) / 1000
+                segundos <= TIEMPO_LIMITE_SEGUNDOS
             }
-            override fun onCancelled(e: DatabaseError) {}
-        })
+        }
+    }
+    override fun onCancelled(e: DatabaseError) {}
+})
     }
 
     private fun actualizarEstadoSistema() {
