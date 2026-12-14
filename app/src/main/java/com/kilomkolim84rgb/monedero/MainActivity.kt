@@ -296,6 +296,26 @@ private var activarApagarB by mutableStateOf(false)
         
         val db = FirebaseDatabase.getInstance().reference
         db.keepSynced(true)
+        // ✅ Cargar horarios de cerrojos desde Firebase al abrir la app
+db.child("cerrojoA").addValueEventListener(object : ValueEventListener {
+    override fun onDataChange(snapshot: DataSnapshot) {
+        horaEncenderA = snapshot.child("horaEncender").getValue(String::class.java) ?: "06:00"
+        horaApagarA = snapshot.child("horaApagar").getValue(String::class.java) ?: "18:00"
+        activarEncenderA = snapshot.child("activarEncender").getValue(Boolean::class.java) ?: false
+        activarApagarA = snapshot.child("activarApagar").getValue(Boolean::class.java) ?: false
+    }
+    override fun onCancelled(e: DatabaseError) {}
+})
+
+db.child("cerrojoB").addValueEventListener(object : ValueEventListener {
+    override fun onDataChange(snapshot: DataSnapshot) {
+        horaEncenderB = snapshot.child("horaEncender").getValue(String::class.java) ?: "07:00"
+        horaApagarB = snapshot.child("horaApagar").getValue(String::class.java) ?: "19:00"
+        activarEncenderB = snapshot.child("activarEncender").getValue(Boolean::class.java) ?: false
+        activarApagarB = snapshot.child("activarApagar").getValue(Boolean::class.java) ?: false
+    }
+    override fun onCancelled(e: DatabaseError) {}
+})
         
         startForegroundService(Intent(this, MonederoServicio::class.java))
 
