@@ -49,6 +49,8 @@ import com.google.firebase.database.*
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.delay
+import androidx.compose.material3.TextField
+
 
 const val CLAVE_VACIADO_A = "222777"
 const val CLAVE_VACIADO_B = "333888"
@@ -278,6 +280,16 @@ private var rayosDistanciaB by mutableStateOf(999.0)
 private var tieneVoltajeB by mutableStateOf(false)
 private var tieneTemperaturaB by mutableStateOf(false)
 private var tieneRayosB by mutableStateOf(false)
+// ✅ PEGA ESTO AQUÍ
+private var horaEncenderA by mutableStateOf("06:00")
+private var horaApagarA by mutableStateOf("18:00")
+private var activarEncenderA by mutableStateOf(false)
+private var activarApagarA by mutableStateOf(false)
+
+private var horaEncenderB by mutableStateOf("07:00")
+private var horaApagarB by mutableStateOf("19:00")
+private var activarEncenderB by mutableStateOf(false)
+private var activarApagarB by mutableStateOf(false)
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -568,6 +580,24 @@ guardarHistorial()
             .show()
     }
 
+// 👇 AQUÍ PEGAS LAS DOS NUEVAS 👇
+ private fun guardarCerrojoA() {
+     val db = FirebaseDatabase.getInstance().reference
+     db.child("cerrojoA").child("horaEncender").setValue(horaEncenderA)
+     db.child("cerrojoA").child("horaApagar").setValue(horaApagarA)
+     db.child("cerrojoA").child("activarEncender").setValue(activarEncenderA)
+     db.child("cerrojoA").child("activarApagar").setValue(activarApagarA)
+     Toast.makeText(this, "✅ Cerrojo A guardado", Toast.LENGTH_SHORT).show()
+ }
+ private fun guardarCerrojoB() {
+     val db = FirebaseDatabase.getInstance().reference
+     db.child("cerrojoB").child("horaEncender").setValue(horaEncenderB)
+     db.child("cerrojoB").child("horaApagar").setValue(horaApagarB)
+     db.child("cerrojoB").child("activarEncender").setValue(activarEncenderB)
+     db.child("cerrojoB").child("activarApagar").setValue(activarApagarB)
+     Toast.makeText(this, "✅ Cerrojo B guardado", Toast.LENGTH_SHORT).show()
+ }
+ // 👆 HASTA AQUÍ 👆
     private fun crearCanalNotificaciones() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val sonidoUri = Uri.parse("android.resource://$packageName/raw/yape")
@@ -699,27 +729,49 @@ guardarHistorial()
                         Box(modifier = Modifier.fillMaxWidth().background(colorSistemaA, RoundedCornerShape(8.dp)).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                             Text(textoSistemaA, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
-                                                                        var cerrojoAAbierto by remember { mutableStateOf(false) }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(
-                            onClick = {
-                                cerrojoAAbierto = true
-                                val ref = FirebaseDatabase.getInstance().getReference("monederoA/cerrojo")
-                                ref.setValue("OPEN")
-                                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                                    cerrojoAAbierto = false
-                                    ref.setValue("ON")
-                                }, 10000)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                if (cerrojoAAbierto) Color(0xFFFF9800) else Color(0xFF4CAF50)
-                            ),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(if (cerrojoAAbierto) "⏳ CERRANDO..." else "🔓 ABRIR CERROJO A", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                        
+                        // 👇 AQUÍ PEGAS EL CERROJO A, JUSTO AHÍ, DESPUÉS DE ESE BOX 👇
+ Spacer(modifier = Modifier.height(12.dp))
+ Text("🔒 CERROJO A", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+ Spacer(modifier = Modifier.height(4.dp))
+ Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+     TextField(
+         value = horaEncenderA,
+         onValueChange = { horaEncenderA = it },
+         label = { Text("ENCENDER") },
+         modifier = Modifier.weight(1f),
+         singleLine = true
+     )
+     Spacer(modifier = Modifier.width(8.dp))
+     Button(
+         onClick = { activarEncenderA = !activarEncenderA },
+         colors = ButtonDefaults.buttonColors(if(activarEncenderA) Color(0xFF4CAF50) else Color(0xFFD32F2F))
+     ) {
+         Text(if(activarEncenderA) "ON" else "OFF")
+     }
+ }
+ Spacer(modifier = Modifier.height(4.dp))
+ Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+     TextField(
+         value = horaApagarA,
+         onValueChange = { horaApagarA = it },
+         label = { Text("APAGAR") },
+         modifier = Modifier.weight(1f),
+         singleLine = true
+     )
+     Spacer(modifier = Modifier.width(8.dp))
+     Button(
+         onClick = { activarApagarA = !activarApagarA },
+         colors = ButtonDefaults.buttonColors(if(activarApagarA) Color(0xFF4CAF50) else Color(0xFFD32F2F))
+     ) {
+         Text(if(activarApagarA) "ON" else "OFF")
+     }
+ }
+ Spacer(modifier = Modifier.height(4.dp))
+ Button(onClick = { guardarCerrojoA() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(Color(0xFF1976D2))) {
+     Text("GUARDAR HORARIO A")
+ }
+ // 👆 HASTA AQUÍ TERMINA EL CERROJO A 👆
 
                     Column(modifier = Modifier.weight(1f)) {
                         Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(Color(0xFFB3E5FC))) {
@@ -743,28 +795,49 @@ guardarHistorial()
                         Box(modifier = Modifier.fillMaxWidth().background(colorSistemaB, RoundedCornerShape(8.dp)).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                             Text(textoSistemaB, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
-                                                                        var cerrojoBAbierto by remember { mutableStateOf(false) }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(
-                            onClick = {
-                                cerrojoBAbierto = true
-                                val ref = FirebaseDatabase.getInstance().getReference("monederoB/cerrojo")
-                                ref.setValue("OPEN")
-                                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                                    cerrojoBAbierto = false
-                                    ref.setValue("ON")
-                                }, 10000)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                if (cerrojoBAbierto) Color(0xFFFF9800) else Color(0xFF4CAF50)
-                            ),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(if (cerrojoBAbierto) "⏳ CERRANDO..." else "🔓 ABRIR CERROJO B", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
+                                                
+// 👇 AQUÍ PEGAS EL CERROJO B, JUSTO AHÍ, DESPUÉS DE ESE BOX 👇
+ Spacer(modifier = Modifier.height(12.dp))
+ Text("🔒 CERROJO B", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+ Spacer(modifier = Modifier.height(4.dp))
+ Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+     TextField(
+         value = horaEncenderB,
+         onValueChange = { horaEncenderB = it },
+         label = { Text("ENCENDER") },
+         modifier = Modifier.weight(1f),
+         singleLine = true
+     )
+     Spacer(modifier = Modifier.width(8.dp))
+     Button(
+         onClick = { activarEncenderB = !activarEncenderB },
+         colors = ButtonDefaults.buttonColors(if(activarEncenderB) Color(0xFF4CAF50) else Color(0xFFD32F2F))
+     ) {
+         Text(if(activarEncenderB) "ON" else "OFF")
+     }
+ }
+ Spacer(modifier = Modifier.height(4.dp))
+ Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+     TextField(
+         value = horaApagarB,
+         onValueChange = { horaApagarB = it },
+         label = { Text("APAGAR") },
+         modifier = Modifier.weight(1f),
+         singleLine = true
+     )
+     Spacer(modifier = Modifier.width(8.dp))
+     Button(
+         onClick = { activarApagarB = !activarApagarB },
+         colors = ButtonDefaults.buttonColors(if(activarApagarB) Color(0xFF4CAF50) else Color(0xFFD32F2F))
+     ) {
+         Text(if(activarApagarB) "ON" else "OFF")
+     }
+ }
+ Spacer(modifier = Modifier.height(4.dp))
+ Button(onClick = { guardarCerrojoB() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(Color(0xFF1976D2))) {
+     Text("GUARDAR HORARIO B")
+ }
+ // 👆 HASTA AQUÍ TERMINA EL CERROJO B 👆                        
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("SENSORES — MONEDERO B", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
                 Spacer(modifier = Modifier.height(4.dp))
