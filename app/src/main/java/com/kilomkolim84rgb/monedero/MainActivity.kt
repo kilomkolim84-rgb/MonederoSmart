@@ -237,20 +237,8 @@ class MonederoServicio : Service() {
             NotificationManagerCompat.from(this).notify(1001 + monedero.hashCode(), aviso)
         }
     }
-
-    override fun onBind(intent: Intent?): IBinder? = null
-
-    override fun onDestroy() {
-        super.onDestroy()
-        escuchandoA?.let { FirebaseDatabase.getInstance().reference.child("historial").removeEventListener(it) }
-        escuchandoB?.let { FirebaseDatabase.getInstance().reference.child("monederoB/historial").removeEventListener(it) }
-        sensoresEscucha?.let { FirebaseDatabase.getInstance().reference.child("sensores").removeEventListener(it) }
-        sistemaAEscucha?.let { FirebaseDatabase.getInstance().reference.child("sistema").removeEventListener(it) }
-        sistemaBEscucha?.let { FirebaseDatabase.getInstance().reference.child("monederoB/sistema").removeEventListener(it) }
-        tts?.stop()
-        tts?.shutdown()
-    }
 }
+    
 
 class MainActivity : ComponentActivity() {
     private var tts: TextToSpeech? = null
