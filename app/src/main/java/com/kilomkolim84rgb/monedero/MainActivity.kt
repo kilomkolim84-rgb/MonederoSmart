@@ -237,6 +237,7 @@ class MonederoServicio : Service() {
             NotificationManagerCompat.from(this).notify(1001 + monedero.hashCode(), aviso)
         }
     }
+        override fun onBind(intent: Intent?): IBinder? = null
 }
     
 
@@ -691,9 +692,8 @@ guardarHistorial()
                         }
                     }
                 }
-
                 Spacer(modifier = Modifier.height(16.dp))
-
+                
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(modifier = Modifier.weight(1f)) {
                         Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(Color(0xFFFFEB3B))) {
@@ -758,6 +758,7 @@ guardarHistorial()
  Spacer(modifier = Modifier.height(4.dp))
  Button(onClick = { guardarCerrojoA() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(Color(0xFF1976D2))) {
      Text("GUARDAR HORARIO A")
+ }
  }
  // 👆 HASTA AQUÍ TERMINA EL CERROJO A 👆
 
@@ -825,6 +826,7 @@ guardarHistorial()
  Button(onClick = { guardarCerrojoB() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(Color(0xFF1976D2))) {
      Text("GUARDAR HORARIO B")
  }
+ }
  // 👆 HASTA AQUÍ TERMINA EL CERROJO B 👆                        
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("SENSORES — MONEDERO B", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
@@ -879,7 +881,7 @@ guardarHistorial()
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-
+}
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Historial", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Button(onClick = { limpiarHistorial() }, colors = ButtonDefaults.buttonColors(Color(0xFF1976D2)), shape = RoundedCornerShape(8.dp)) {
