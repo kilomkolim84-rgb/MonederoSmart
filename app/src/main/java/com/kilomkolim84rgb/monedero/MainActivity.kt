@@ -984,13 +984,12 @@ guardarHistorial()
              }
          }
      }
- } // ← CIERRA el if (mostrarPantallaHistorial)
-} // ← CIERRA el Scaffold
-} // ← ✅ ESTA LLAVE FALTABA — CIERRA PantallaPrincipal()
-
+ }
+}
+}
 override fun onDestroy() {
     super.onDestroy()
     tts?.stop()
     tts?.shutdown()
 }
-} // ← ✅ Y ESTA LLAVE CIERRA LA CLASE MainActivity
+}
