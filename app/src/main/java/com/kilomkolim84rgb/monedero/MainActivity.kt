@@ -985,14 +985,12 @@ guardarHistorial()
          }
      }
  } // ← CIERRA el if (mostrarPantallaHistorial)
-    }     // ← CIERRA el Scaffold
-}         // ← ✅ ESTA LLAVE CIERRA @Composable fun PantallaPrincipal()  ← ¡TIENE QUE ESTAR SOLA, EN SU PROPIA LÍNEA!
-
+} // ← CIERRA el Scaffold
+} // ← ✅ ESTA LLAVE FALTABA — CIERRA PantallaPrincipal()
 
 override fun onDestroy() {
     super.onDestroy()
     tts?.stop()
     tts?.shutdown()
 }
-
-} // ← CIERRA LA CLASE MainActivity
+} // ← ✅ Y ESTA LLAVE CIERRA LA CLASE MainActivity
