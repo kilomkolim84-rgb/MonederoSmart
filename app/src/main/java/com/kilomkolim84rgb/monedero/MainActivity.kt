@@ -986,6 +986,7 @@ guardarHistorial()
      }
  }
  }
+ }  // ← ✅ AGREGA ESTA LÍNEA SOLA, CON UNA LLAVE SOLA
     override fun onDestroy() {
         super.onDestroy()
         tts?.stop()
