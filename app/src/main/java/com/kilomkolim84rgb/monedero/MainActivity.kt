@@ -984,12 +984,15 @@ guardarHistorial()
              }
          }
      }
- }
- }
- }  // ← ✅ AGREGA ESTA LÍNEA SOLA, CON UNA LLAVE SOLA
-    override fun onDestroy() {
-        super.onDestroy()
-        tts?.stop()
-        tts?.shutdown()
-    }
+ } // ← CIERRA el if (mostrarPantallaHistorial)
+    }     // ← CIERRA el Scaffold
+}         // ← ✅ ESTA LLAVE CIERRA @Composable fun PantallaPrincipal()  ← ¡TIENE QUE ESTAR SOLA, EN SU PROPIA LÍNEA!
+
+
+override fun onDestroy() {
+    super.onDestroy()
+    tts?.stop()
+    tts?.shutdown()
 }
+
+} // ← CIERRA LA CLASE MainActivity
