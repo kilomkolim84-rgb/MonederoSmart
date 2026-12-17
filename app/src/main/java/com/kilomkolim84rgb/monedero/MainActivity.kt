@@ -50,6 +50,8 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.delay
 import androidx.compose.material3.TextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 
 
 const val CLAVE_VACIADO_A = "222777"
@@ -269,8 +271,6 @@ private var rayosDistanciaB by mutableStateOf(999.0)
 private var tieneVoltajeB by mutableStateOf(false)
 private var tieneTemperaturaB by mutableStateOf(false)
 private var tieneRayosB by mutableStateOf(false)
-private var mostrarPantallaHistorial by mutableStateOf(false)
-
 // ✅ PEGA ESTO AQUÍ
 private var horaEncenderA by mutableStateOf("06:00")
 private var horaApagarA by mutableStateOf("18:00")
@@ -647,10 +647,11 @@ guardarHistorial()
 
         Scaffold(modifier = Modifier.fillMaxSize(), containerColor = Color.White) { padding ->
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(12.dp),
+    modifier = Modifier
+        .fillMaxSize()
+        .verticalScroll(rememberScrollState())
+        .padding(padding)
+        .padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
             ) {
@@ -904,92 +905,52 @@ guardarHistorial()
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-    Button(
-        onClick = { mostrarPantallaHistorial = true },
-        colors = ButtonDefaults.buttonColors(Color(0xFF1976D2)),
-        shape = RoundedCornerShape(8.dp),
-        modifier = Modifier.weight(1f)
-    ) {
-        Text("📋 VER HISTORIAL COMPLETO", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("Historial", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Button(onClick = { limpiarHistorial() }, colors = ButtonDefaults.buttonColors(Color(0xFF1976D2)), shape = RoundedCornerShape(8.dp)) {
+                        Text("LIMPIAR", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Column(modifier = Modifier.fillMaxWidth().background(Color(0xFFE0F7FF), RoundedCornerShape(12.dp)).padding(8.dp)) {                
+                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                        items(historial.size) { posicion ->
+                            val mov = historial[posicion]
+                            val colorMonedero = if (mov.monedero == "A") Color(0xFFF57F17) else Color(0xFF0277BD)
+                            val textoMonto = formatearMonto(mov.montoIngresado)
+
+                            Card(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), shape = RoundedCornerShape(8.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                        Card(modifier = Modifier.size(45.dp), shape = RoundedCornerShape(6.dp)) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(if (mov.monedero == "A") "🟡" else "🔵", fontSize = 20.sp)
+                                            }
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Column {
+                                            Text("MONEDERO ${mov.monedero}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colorMonedero)
+                                            Text(mov.fechaHora, fontSize = 11.sp, color = Color.Gray)
+                                            Text("Ticket creado", fontSize = 12.sp, color = Color(0xFF4CAF50))
+                                        }
+                                    }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text("CÓDIGO: ${mov.codigo}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1976D2))
+                                        Text(textoMonto, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
-    Spacer(modifier = Modifier.width(8.dp))
-    Button(
-        onClick = { limpiarHistorial() },
-        colors = ButtonDefaults.buttonColors(Color(0xFFD32F2F)),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Text("LIMPIAR", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+
+    override fun onDestroy() {
+        super.onDestroy()
+        tts?.stop()
+        tts?.shutdown()
     }
-}
-// 🔽 AQUÍ PEGAS TODO ESTO DEBAJO 🔽
- if (mostrarPantallaHistorial) {
-     Box(
-         modifier = Modifier
-             .fillMaxSize()
-             .background(Color.White)
-             .padding(16.dp)
-     ) {
-         Column {
-             Row(
-                 modifier = Modifier.fillMaxWidth(),
-                 horizontalArrangement = Arrangement.SpaceBetween,
-                 verticalAlignment = Alignment.CenterVertically
-             ) {
-                 Text("📋 HISTORIAL COMPLETO", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                 Button(
-                     onClick = { mostrarPantallaHistorial = false },
-                     colors = ButtonDefaults.buttonColors(Color(0xFF757575)),
-                     shape = RoundedCornerShape(8.dp)
-                 ) {
-                     Text("← VOLVER", fontSize = 13.sp)
-                 }
-             }
-             Spacer(modifier = Modifier.height(12.dp))
-             LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                 if (historial.isEmpty()) {
-                     item {
-                         Box(modifier = Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
-                             Text("📭 No hay movimientos registrados", fontSize = 15.sp, color = Color.Gray)
-                         }
-                     }
-                 } else {
-                     items(historial.size) { posicion ->
-                         val mov = historial[posicion]
-                         val colorMonedero = if (mov.monedero == "A") Color(0xFFF57F17) else Color(0xFF0277BD)
-                         val textoMonto = formatearMonto(mov.montoIngresado)
-                         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), shape = RoundedCornerShape(8.dp)) {
-                             Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                 Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                                     Card(modifier = Modifier.size(45.dp), shape = RoundedCornerShape(6.dp)) {
-                                         Box(contentAlignment = Alignment.Center) {
-                                             Text(if (mov.monedero == "A") "🟡" else "🔵", fontSize = 20.sp)
-                                         }
-                                     }
-                                     Spacer(modifier = Modifier.width(10.dp))
-                                     Column {
-                                         Text("MONEDERO ${mov.monedero}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colorMonedero)
-                                         Text(mov.fechaHora, fontSize = 11.sp, color = Color.Gray)
-                                         Text(mov.detalle, fontSize = 12.sp, color = Color(0xFF4CAF50))
-                                     }
-                                 }
-                                 Column(horizontalAlignment = Alignment.End) {
-                                     Text("CÓDIGO: ${mov.codigo}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1976D2))
-                                     Text(textoMonto, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-                                     Text("Total: S/${String.format("%.2f", mov.totalAcumulado)}", fontSize = 11.sp, color = Color.Gray)
-                                 }
-                             }
-                         }
-                     }
-                 }
-             }
-         }
-     }
- }
-}
-}
-override fun onDestroy() {
-    super.onDestroy()
-    tts?.stop()
-    tts?.shutdown()
-}
 }
