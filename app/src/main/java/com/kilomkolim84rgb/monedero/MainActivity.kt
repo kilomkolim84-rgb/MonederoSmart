@@ -50,8 +50,6 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.delay
 import androidx.compose.material3.TextField
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 
 
 const val CLAVE_VACIADO_A = "222777"
@@ -647,11 +645,10 @@ guardarHistorial()
 
         Scaffold(modifier = Modifier.fillMaxSize(), containerColor = Color.White) { padding ->
             Column(
-    modifier = Modifier
-        .fillMaxSize()
-        .verticalScroll(rememberScrollState())
-        .padding(padding)
-        .padding(12.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
             ) {
@@ -852,58 +849,6 @@ guardarHistorial()
                 } // ✅ CIERRA EL ROW PRINCIPAL DE A + B — ESTA FALTABA
 
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("SENSORES — MONEDERO B", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
-                Spacer(modifier = Modifier.height(8.dp))
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Card(modifier = Modifier.weight(1f).height(70.dp), shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(Color(0xFFB3E5FC))) {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text("⚡ VOLTAJE B", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(if (tieneVoltajeB && sistemaBActivo) String.format("%.1f V", voltajeB) else "—", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Card(modifier = Modifier.weight(1f).height(70.dp), shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(Color(0xFFFFCC80))) {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text("🌡️ TEMP B", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(if (tieneTemperaturaB && sistemaBActivo) String.format("%.1f °C", temperaturaB) else "—", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    val colorRayosB = when {
-                        !sistemaBActivo -> Color(0xFF4CAF50)
-                        !tieneRayosB -> Color(0xFF4CAF50)
-                        rayosDistanciaB < DISTANCIA_PELIGRO -> Color(0xFFFF5252)
-                        rayosDistanciaB <= 40.0 -> Color(0xFFFFC107)
-                        else -> Color(0xFF4CAF50)
-                    }
-                    val textoRayosB = when {
-                        !sistemaBActivo || !tieneRayosB -> "-- km ✅"
-                        rayosDistanciaB < DISTANCIA_PELIGRO -> "${String.format("%.0f", rayosDistanciaB)} km ⚠️"
-                        rayosDistanciaB <= 40.0 -> "${String.format("%.0f", rayosDistanciaB)} km"
-                        else -> "-- km ✅"
-                    }
-                    Card(modifier = Modifier.weight(1f).height(70.dp), shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(colorRayosB)) {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text("⚠️ RAYOS B", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(textoRayosB, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Historial", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Button(onClick = { limpiarHistorial() }, colors = ButtonDefaults.buttonColors(Color(0xFF1976D2)), shape = RoundedCornerShape(8.dp)) {
@@ -913,7 +858,7 @@ guardarHistorial()
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Column(modifier = Modifier.fillMaxWidth().wrapContentHeight().background(Color(0xFFE0F7FF), RoundedCornerShape(12.dp)).padding(8.dp)) {                
+                Column(modifier = Modifier.fillMaxWidth().weight(1f).background(Color(0xFFE0F7FF), RoundedCornerShape(12.dp)).padding(8.dp)) {
                     LazyColumn(modifier = Modifier.fillMaxWidth()) {
                         items(historial.size) { posicion ->
                             val mov = historial[posicion]
